@@ -71,4 +71,27 @@ class Manager:
             )
         for tenant in tenants_in_apartment ] 
     
+    def get_debtors(self, month, year) -> List[Tuple[str, float]]:
+        """zwróci listę lokatorów, których suma przelewów w danym miesiącu jest mniejsza niż ich czynsz."""
+        if month < 1 or month > 12:
+            raise ValueError("Month must be between 1 and 12")
+        debtors = []
+        for tenant in self.tenants.values():
+            tenant_transfers = [transfer for transfer in self.transfers if transfer.tenant == tenant.name and transfer.settlement_month == month and transfer.settlement_year == year]
+            total_paid = sum(transfer.amount_pln for transfer in tenant_transfers)
+            apartment_settlement = self.get_settlement(tenant.apartment, year, month)
+            if apartment_settlement is not None:
+                total_due = apartment_settlement.total_due_pln / len([t for t in self.tenants.values() if t.apartment == tenant.apartment])
+                if total_paid < total_due:
+                    debtors.append((tenant.name, total_due - total_paid))
+        return debtors
     
+    
+    def find_apartments_without_bills(self, apartment_key, year, month):
+        """wykryje mieszkania, dla których w danym miesiącu nie wprowadzono żadnego rachunku (co może sugerować błąd użytkownika)."""
+        if month < 1 or month > 12:
+            raise ValueError("Month must be between 1 and 12")
+        if apartment_key not in self.apartments:
+            return None
+        bills_for_apartment = [bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month]
+        return len(bills_for_apartment) == 0

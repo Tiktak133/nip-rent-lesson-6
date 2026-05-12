@@ -1,6 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
-
+import sys
 
 def print_section_header(title: str):
     """Print a formatted section header"""
@@ -24,7 +24,7 @@ def display_apartments(manager):
     """Display all apartments with their rooms and bills"""
     print_section_header("APARTMENTS")
     
-    for apartment in manager.apartments.values():
+    for apartment in manager.apartments.values():   
         print(f"\n📍 {apartment.name} ({apartment.key})")
         print(f"   Location: {apartment.location}")
         print(f"   Total Area: {apartment.area_m2} m²")
@@ -40,7 +40,6 @@ def display_apartments(manager):
             for bill in apartment_bills:
                 month_year = f"{bill.settlement_month}/{bill.settlement_year}" if bill.settlement_month and bill.settlement_year else "N/A"
                 print(f"      • {bill.type:<15} {format_currency(bill.amount_pln):>15}  Due: {bill.date_due}  Period: {month_year}")
-
 
 def display_tenants(manager):
     """Display all tenants with their details and transfers"""
@@ -62,12 +61,50 @@ def display_tenants(manager):
                 month_year = f"{transfer.settlement_month}/{transfer.settlement_year}" if transfer.settlement_month and transfer.settlement_year else "N/A"
                 print(f"      • {format_currency(transfer.amount_pln):>15}  Date: {transfer.date}  Period: {month_year}")
 
+def get_arg():
+    if len(sys.argv) == 4:
+        apartment_key = sys.argv[1]
+        year = sys.argv[2]
+        month = sys.argv[3]
+        return apartment_key, year, month
+    return None, None, None
+
+
+def display_settlement(manager, apartment_key: str, year: int, month: int):
+    """Display settlement for a specific apartment and month."""
+    print_section_header(f"SETTLEMENT: {apartment_key}  {month}/{year}")
+
+    apartment_settlement = manager.get_settlement(apartment_key, year, month)
+    if apartment_settlement is None:
+        print(f"\n  Apartment '{apartment_key}' not found.")
+        return
+
+    print(f"\n  Apartment : {apartment_key}")
+    print(f"  Period    : {month}/{year}")
+    print(f"  Total due : {format_currency(apartment_settlement.total_due_pln)}")
+
+    tenant_settlements = manager.create_tenants_settlements(apartment_settlement)
+    if not tenant_settlements:
+        print("\n  No tenants found for this apartment.")
+        return
+
+    print_subsection_header("Tenant breakdown")
+    for ts in tenant_settlements:
+        print(f"      • {ts.tenant:<30} share: {format_currency(ts.total_due_pln)}")
+
 
 if __name__ == '__main__':
     parameters = Parameters()
     manager = Manager(parameters)
 
-    display_apartments(manager)
-    display_tenants(manager)
+    apartment_key, year, month = get_arg()
+
+    if apartment_key is not None:
+        # CLI mode: python main.py <apartment_key> <year> <month>
+        display_settlement(manager, apartment_key, int(year), int(month))
+    else:
+        # Summary mode (no arguments)
+        display_apartments(manager)
+        display_tenants(manager)
     
     print(f"\n{'=' * 70}\n")

@@ -1,0 +1,27 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.2, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\Student\Documents\KH Zajêcia\gites\zajecia6\nip-rent-lesson-6\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Student\Documents\KH Zajêcia\gites\zajecia6\nip-rent-lesson-6
+collecting ... collected 19 items
+
+tests/test_complex_integration.py::test_apartment_costs PASSED           [  5%]
+tests/test_complex_integration.py::test_apartment_costs_with_optional_parameters PASSED [ 10%]
+tests/test_complex_integration.py::test_settlement_creation PASSED       [ 15%]
+tests/test_complex_integration.py::test_tenants_settlements_creation PASSED [ 21%]
+tests/test_functional.py::test_total_due_equal_to_sum_of_bills PASSED    [ 26%]
+tests/test_functional.py::test_get_debtors_no_debtors_when_no_bills PASSED [ 31%]
+tests/test_functional.py::test_get_debtors_returns_list_of_tuples PASSED [ 36%]
+tests/test_functional.py::test_get_debtors_invalid_month_raises PASSED   [ 42%]
+tests/test_functional.py::test_find_apartments_without_bills_has_bills PASSED [ 47%]
+tests/test_functional.py::test_find_apartments_without_bills_no_bills PASSED [ 52%]
+tests/test_functional.py::test_find_apartments_without_bills_unknown_apartment PASSED [ 57%]
+tests/test_functional.py::test_find_apartments_without_bills_invalid_month_raises PASSED [ 63%]
+tests/test_integration.py::test_load_data PASSED                         [ 68%]
+tests/test_integration.py::test_tenants_in_manager PASSED                [ 73%]
+tests/test_integration.py::test_if_tenants_have_valid_apartment_keys PASSED [ 78%]
+tests/test_unit.py::test_apartment_fields PASSED                         [ 84%]
+tests/test_unit.py::test_apartment_from_dict PASSED                      [ 89%]
+tests/test_unit.py::test_tenant_fields PASSED                            [ 94%]
+tests/test_unit.py::test_tenant_from_dict PASSED                         [100%]
+
+============================= 19 passed in 0.23s ==============================
